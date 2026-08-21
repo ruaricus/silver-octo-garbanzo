@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local AI Chat — WebGPU</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="privacy-banner" class="privacy-banner">
+    🔒 100% local &amp; private. Models and prompts never leave your browser. No servers, no API keys, no tracking.
+    <button id="dismiss-privacy" aria-label="Dismiss">×</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⬡</span>
+      <h1>Local AI Chat</h1>
+    </div>
+    <div id="runtime-status" class="runtime-status">
+      <span class="dot" id="runtime-dot"></span>
+      <span id="runtime-text">Detecting runtime…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Model</h2>
+        <select id="model-select" aria-label="Model selector"></select>
+
+        <div class="row">
+          <button id="load-btn" class="primary">Load Model</button>
+          <button id="unload-btn" disabled>Unload</button>
+        </div>
+
+        <div class="file-loader">
+          <label for="model-folder" class="file-label">
+            📁 Load local MLC model folder
+            <input id="model-folder" type="file" webkitdirectory directory multiple />
+          </label>
+          <p class="hint" id="local-hint">
+            Optional. Select an unzipped <code>*-MLC</code> folder (contains
+            <code>ndarray-cache.json</code>, <code>params_shard_*.bin</code>,
+            <code>tokenizer*.json</code>, <code>mlc-chat-config.json</code>).
+            Not a <code>.gguf</code> file — see README.
+          </p>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap hidden">
+          <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+          <div id="progress-text" class="progress-text">Loading…</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Generation</h2>
+        <label class="cfg">
+          Temperature
+          <span class="val" id="temp-val">0.7</span>
+          <input id="temperature" type="range" min="0" max="2" step="0.05" value="0.7" />
+        </label>
+        <label class="cfg">
+          Max tokens
+          <span class="val" id="maxtok-val">1024</span>
+          <input id="max-tokens" type="range" min="64" max="4096" step="64" value="1024" />
+        </label>
+        <label class="cfg">
+          Top-p
+          <span class="val" id="topp-val">0.95</span>
+          <input id="top-p" type="range" min="0" max="1" step="0.05" value="0.95" />
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>System prompt</h2>
+        <textarea id="system-prompt" rows="4" placeholder="You are a helpful assistant.">You are a helpful, concise assistant running locally in the user's browser.</textarea>
+        <button id="new-chat-btn" class="secondary">New Chat</button>
+      </section>
+
+      <section class="panel stats" id="stats-panel">
+        <h2>Status</h2>
+        <div class="stat"><span>Model:</span> <span id="stat-model">—</span></div>
+        <div class="stat"><span>Backend:</span> <span id="stat-backend">—</span></div>
+        <div class="stat"><span>Prompt tokens:</span> <span id="stat-prompt">0</span></div>
+        <div class="stat"><span>Completion tokens:</span> <span id="stat-completion">0</span></div>
+        <div class="stat"><span>Speed:</span> <span id="stat-speed">—</span></div>
+        <div class="stat"><span>Cached:</span> <span id="stat-cache">no</span></div>
+      </section>
+    </aside>
+
+    <!-- Chat -->
+    <section class="chat">
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <div id="webgpu-error" class="webgpu-error hidden">
+        <h3>⚠️ WebGPU not available</h3>
+        <p>This app needs WebGPU to run models on your GPU. WebLLM will try a CPU/WebAssembly
+        fallback if available, but it is much slower and often fails on large models.</p>
+        <ul id="webgpu-detail"></ul>
+        <p>To enable WebGPU on your Chromebook: open <code>chrome://flags</code>, enable
+        <em>#enable-unsafe-webgpu</em> and <em>#enable-webgpu-developer-features</em>, then restart Chrome.</p>
+      </div>
+
+      <div class="composer">
+        <textarea id="user-input" rows="2" placeholder="Type a message… (Enter to send, Shift+Enter for newline)"></textarea>
+        <div class="composer-actions">
+          <button id="send-btn" class="primary" disabled>Send</button>
+          <button id="stop-btn" class="danger hidden">Stop</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
